@@ -32,19 +32,19 @@
   }
  ],
  "resume": {
-  "summary": "Creative technologist with 7 years of hands-on work inside a creative team, keeping its tools running, improving what was already built, and building new solutions around real artist needs. I turn artist feedback into tool improvements, automate repeatable production work so artists have more time for creative work, and teach each workflow to the team.",
+  "summary": "Creative technologist with more than 6 years of hands-on work inside a creative team, keeping its tools running, improving what was already built, and building new solutions around real artist needs. At High 5 Games I owned day-to-day support for the Python, JavaScript, and Adobe ExtendScript tools artists used to localize and export 2D game art in many languages: onboarding users, troubleshooting with them, and fixing what broke. I turned artist feedback into tool improvements, automated repeatable production work so artists had more time for creative work, and taught each workflow to the team. I build generative AI workflows in ComfyUI and Stable Diffusion and bring deep Adobe Creative Cloud experience plus Figma.",
   "skills": [
    {
     "name": "Code",
-    "text": "Python, JavaScript, Adobe ExtendScript, JSON, jQuery, HTML, CSS"
+    "text": "Python, JavaScript, Adobe ExtendScript, JSON, jQuery, HTML, CSS; read, edit, and debug"
    },
    {
     "name": "Version control",
-    "text": "Git and Perforce"
+    "text": "Git and Perforce; shared repositories, tracked changes, release on deadline"
    },
    {
     "name": "Creative tooling",
-    "text": "Photoshop, Illustrator, After Effects, InDesign, Figma, Spine"
+    "text": "Adobe Creative Cloud: Photoshop, Illustrator, After Effects, InDesign; Figma; Spine"
    },
    {
     "name": "Generative AI",
@@ -59,72 +59,77 @@
    {
     "title": "Technical Artist",
     "company": "High 5 Games",
-    "when": "Feb 2018 – Jul 2025",
-    "where": "New York, NY",
+    "when": "Jan 2019 - Jul 2025",
+    "where": "New York, NY · Hybrid",
     "points": [
-     "Owned tool support for artists: install help, onboarding, triage, troubleshooting, and fixes",
-     "Built Python, JavaScript, and ExtendScript tools that automated repeatable production work",
+     "Owned day-to-day tool support: install help, onboarding, triaging issues, troubleshooting with artists, fixes",
+     "Built Python, JavaScript, and ExtendScript tools that automated repeatable production work for artists",
      "Built a JSON-driven Photoshop pipeline that turned one approved design into variants in many languages",
-     "Built an HTML5 and jQuery game-rules system with scripted export to production",
-     "Turned artist feedback into prioritized fixes and features, shipped in Git and Perforce",
-     "Trained artists on tools and export workflows and documented each workflow"
+     "Built an HTML5 and jQuery game-rules system used as an internal CMS, with scripted export to production",
+     "Gathered artist feedback, turned it into prioritized fixes and new features, and shipped updates in Git and Perforce",
+     "Trained artists on tools and export workflows and documented each workflow so the team could repeat it"
     ]
    },
    {
-    "title": "Creative Technologist",
-    "company": "Self-Employed",
-    "when": "Feb 2026 – Present",
-    "where": "Remote",
+    "title": "Career break",
+    "company": "Professional development",
+    "when": "Jul 2025 - Present",
+    "where": "New York, NY",
     "points": [
+     "Built Hermes Stage, a public Hermes Agent plugin that launches a multi-profile terminal bot room with a shared transcript, profile lenses, and tool and diff cards",
+     "Published it on the Hermes Agent marketplace, where a user can find it, install it, and run it",
      "Build local ComfyUI image workflows on my own GPU server for generation, variation, upscaling, and cleanup",
-     "Write Python and JavaScript creative tools and pipeline scripts, with generic versions published on GitHub",
-     "Train a style LoRA on my own ink drawings, still in progress",
-     "Keep a daily illustration practice"
+     "Write Python and JavaScript creative tools and pipeline scripts, with generic versions published on GitHub"
     ]
    },
    {
     "title": "Digital Production Artist, Contract",
     "company": "Tiffany & Co.",
-    "when": "Oct 2017 – Feb 2018",
+    "when": "Oct 2018 - Jan 2019",
     "where": "New York, NY",
     "points": [
-     "Adapted brand assets for web, digital billboard, and campaign formats in Photoshop and After Effects"
+     "Turned approved brand content into email, web, billboard, and campaign files, working from InDesign templates in Photoshop and After Effects",
+     "Delivered each file in the size and format its channel required"
     ]
    },
    {
     "title": "Digital Graphic Designer",
     "company": "High 5 Games",
-    "when": "Jan 2014 – Sep 2017",
+    "when": "Jan 2014 - Sep 2018",
     "where": "New York, NY",
     "points": [
-     "Produced and localized game logos and assets across many locales, with format checks and QA"
+     "Produced and localized game logos and other assets in Photoshop for many locales",
+     "Checked format and quality before release, so the non-English versions matched the approved English art"
     ]
    },
    {
     "title": "Instructional Designer, Contract",
     "company": "Udacity",
-    "when": "Jan 2017 – Apr 2017",
+    "when": "Jan 2017 - Apr 2017",
     "where": "Remote",
     "points": [
-     "Created instructional motion graphics for Udacity courses as a side contract"
+     "Created instructional motion graphics and course visuals for Udacity courses as a side contract",
+     "Adapted each graphic for educational delivery, clarity, and platform fit, and reviewed the content with subject matter experts"
     ]
    },
    {
-    "title": "Moderator and Digital Artist, Part-time",
+    "title": "Digital Artist, Part-time",
     "company": "QiDao Protocol",
-    "when": "Jan 2021 – Sep 2026",
+    "when": "Jan 2021 - Sep 2026",
     "where": "Remote",
     "points": [
-     "Wrote Python scripts to pull, process, and chart business metrics; designed assets for community campaigns"
+     "Wrote Python scripts to pull, process, and chart business metrics; designed digital assets for community campaigns",
+     "Answered questions from users who needed to understand the assets and the platform"
     ]
    },
    {
     "title": "Digital Artist and Technical Artist",
     "company": "Powerhead Games, Sifteo, and others",
-    "when": "2000 – 2013",
+    "when": "2000 - 2013",
     "where": "New York, NY and Remote",
     "points": [
-     "Planned art workflows and specs for mobile and handheld games; built Photoshop batch automations"
+     "Planned art workflows and specs for mobile and handheld games; built Photoshop batch automations",
+     "Produced and optimized 2D/3D game assets, pixel art, sprites, and animations for hardware-constrained platforms"
     ]
    }
   ],

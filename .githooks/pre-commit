@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+# Public-surface, version, changelog, and docs gate for the portfolio site.
+# Refuses private markers, staged tests, stale docs/changelog, and version drift.
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+fail=0
+note() { printf '%s\n' "$*" >&2; }
+
+mapfile -d '' staged < <(git diff --cached --name-only -z --diff-filter=ACMR)
+if [ "${#staged[@]}" -eq 0 ]; then
+  exit 0
+fi
+
+private_re='(/home/[A-Za-z0-9._-]+/|/Users/[A-Za-z0-9._-]+/|192\.168\.[0-9]+\.[0-9]+|10\.10\.10\.[0-9]+|GITHUB_TOKEN|ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+|BEGIN (RSA|OPENSSH|EC|DSA) PRIVATE KEY|[0-9]{3}[-. ][0-9]{3}[-. ][0-9]{4})'
+local_denylist="$ROOT/.private-sanitize.txt"
+local_names=()
+if [ -f "$local_denylist" ]; then
+  while IFS= read -r name; do
+    [ -n "$name" ] && local_names+=("$name")
+  done < "$local_denylist"
+fi
+
+for path in "${staged[@]}"; do
+  case "$path" in
+    .githooks/*|scripts/pr-text-gate.sh|scripts/validate.sh|.private-sanitize.txt) continue ;;
+  esac
+  if ! git show ":$path" | grep -qI .; then
+    continue
+  fi
+  content="$(git show ":$path" 2>/dev/null || true)"
+  if printf '%s\n' "$content" | grep -nEI "$private_re"; then
+    note "sanitization ERROR: private/local marker found in $path"
+    fail=1
+  fi
+  for name in "${local_names[@]}"; do
+    if printf '%s\n' "$content" | grep -Fwq -- "$name"; then
+      note "sanitization ERROR: local example or private marker found in $path"
+      fail=1
+    fi
+  done
+done
+
+if printf '%s\n' "${staged[@]}" | grep -Eq '(^|/)tests?/|\.test\.py$|\.spec\.py$|\.test\.mjs$|\.spec\.mjs$'; then
+  note 'tests ERROR: tests are local-only and must not be committed'
+  fail=1
+fi
+
+# Release surfaces for this static site.
+site_version="$(tr -d '[:space:]' < VERSION 2>/dev/null || true)"
+readme_version="$(grep -o 'Current release: \*\*[^*]*\*\*' README.md | head -n 1 | sed 's/Current release: \*\*//; s/\*\*//')"
+changelog_version="$(sed -n 's/^## \[\([^]]*\)\].*/\1/p' CHANGELOG.md | head -n 1)"
+
+if [ -z "$site_version" ]; then
+  note 'version ERROR: VERSION file is missing or empty'
+  fail=1
+fi
+if [ "$readme_version" != "$site_version" ]; then
+  note "version ERROR: README.md current release is '$readme_version', VERSION is '$site_version'"
+  fail=1
+fi
+if [ "$changelog_version" != "$site_version" ]; then
+  note "version ERROR: CHANGELOG.md latest entry is '$changelog_version', VERSION is '$site_version'"
+  fail=1
+fi
+
+if [ ! -f CHANGELOG.md ]; then
+  note 'changelog ERROR: CHANGELOG.md is missing'
+  fail=1
+fi
+if ! grep -qF 'CHANGELOG.md' README.md; then
+  note 'changelog ERROR: README.md must link to CHANGELOG.md'
+  fail=1
+fi
+if ! grep -qF 'CHANGELOG.md' docs/development.md; then
+  note 'changelog ERROR: docs/development.md must document CHANGELOG.md'
+  fail=1
+fi
+
+required_docs=(
+  docs/index.md
+  docs/getting-started.md
+  docs/using-the-site.md
+  docs/configuration.md
+  docs/architecture.md
+  docs/development.md
+  docs/security.md
+)
+for doc in "${required_docs[@]}"; do
+  if [ ! -f "$doc" ]; then
+    note "docs ERROR: required documentation file missing: $doc"
+    fail=1
+  fi
+  if ! grep -qF "$doc" README.md; then
+    note "docs ERROR: README.md must link to $doc"
+    fail=1
+  fi
+done
+
+if ! grep -q '^## Quick start' README.md; then
+  note 'docs ERROR: README.md must keep a Quick start section'
+  fail=1
+fi
+if ! grep -q '^## Documentation' README.md; then
+  note 'docs ERROR: README.md must keep a Documentation section'
+  fail=1
+fi
+
+if printf '%s\n' "${staged[@]}" | grep -qE '^(src/build\.py|src/templates/|src/static/(style\.css|app\.js))$'; then
+  if ! printf '%s\n' "${staged[@]}" | grep -qx 'README.md'; then
+    note 'docs ERROR: code changes require README.md staged in the same commit'
+    fail=1
+  fi
+  if ! printf '%s\n' "${staged[@]}" | grep -q '^docs/'; then
+    note 'docs ERROR: code changes require a docs/ update staged in the same commit'
+    fail=1
+  fi
+fi
+
+if printf '%s\n' "${staged[@]}" | grep -qE '^(src/|scripts/|\.githooks/)'; then
+  if ! printf '%s\n' "${staged[@]}" | grep -qx 'CHANGELOG.md'; then
+    note 'changelog ERROR: source changes require CHANGELOG.md staged in the same commit'
+    fail=1
+  fi
+fi
+
+if printf '%s\n' "${staged[@]}" | grep -qx 'src/build.py'; then
+  if ! python3 -m py_compile src/build.py 2>/tmp/site-py.err; then
+    note 'python ERROR: src/build.py does not compile'
+    sed 's/^/    /' /tmp/site-py.err | head -8
+    fail=1
+  fi
+  rm -f /tmp/site-py.err
+fi
+
+DIFF_CHECK="$(git diff --cached --check 2>&1 || true)"
+if [ -n "$DIFF_CHECK" ]; then
+  note 'whitespace ERROR: staged files contain whitespace or conflict issues:'
+  printf '%s\n' "$DIFF_CHECK" | sed 's/^/    /' | head -15
+  fail=1
+fi
+
+if [ "$fail" -ne 0 ]; then
+  note 'pre-commit: public-surface/docs gate failed; fix the files instead of bypassing with --no-verify.'
+  exit 1
+fi
+
+exit 0

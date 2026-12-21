@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Refuse commit messages that publish private paths, credentials, phone numbers,
+# or local example names.
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+msg_file="${1:?commit message file required}"
+message="$(cat "$msg_file")"
+fail=0
+note() { printf '%s\n' "$*" >&2; }
+
+private_re='(/home/[A-Za-z0-9._-]+/|/Users/[A-Za-z0-9._-]+/|192\.168\.[0-9]+\.[0-9]+|10\.10\.10\.[0-9]+|GITHUB_TOKEN|ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+|BEGIN (RSA|OPENSSH|EC|DSA) PRIVATE KEY|[0-9]{3}[-. ][0-9]{3}[-. ][0-9]{4})'
+
+if printf '%s\n' "$message" | grep -nEI "$private_re"; then
+  note 'public-surface ERROR: private/local marker found in the commit message'
+  fail=1
+fi
+
+local_denylist="$ROOT/.private-sanitize.txt"
+if [ -f "$local_denylist" ]; then
+  while IFS= read -r name; do
+    [ -n "$name" ] || continue
+    if printf '%s\n' "$message" | grep -Fwq -- "$name"; then
+      note 'public-surface ERROR: local example or private marker found in the commit message'
+      fail=1
+    fi
+  done < "$local_denylist"
+fi
+
+exit "$fail"
